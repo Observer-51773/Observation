@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Observation — Journal & Archive</title>
+<style>
+  :root {
+    --paper: #f7f4ed;
+    --surface: #fffdf9;
+    --ink: #1e2328;
+    --muted: #5c646d;
+    --rule: #d6cfc2;
+    --accent: #8b2635;
+    --accent-dark: #681925;
+    --navy: #1f4e78;
+    --navy-dark: #153754;
+    --amber: #b4690e;
+    --amber-dark: #8c5008;
+    --bar-bg: #1e2328;
+    --bar-ink: #f4f1ea;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Palatino Linotype", "Book Antiqua", Palatino, "Times New Roman", serif;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(rgba(139, 38, 53, 0.065) 1px, transparent 0),
+      linear-gradient(to bottom, rgba(139, 38, 53, 0.05), transparent 260px);
+    background-size: 22px 22px, 100% 100%;
+    color: var(--ink);
+    padding-bottom: 66px;
+    min-height: 100vh;
+  }
+
+  /* Marquee ticker */
+  .ticker {
+    background: var(--bar-bg);
+    color: #f4e3b2;
+    border-bottom: 2px solid var(--accent);
+    overflow: hidden;
+    white-space: nowrap;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+    padding: 5px 0;
+    position: relative;
+    z-index: 5;
+  }
+  .ticker-track {
+    display: inline-block;
+    padding-left: 100%;
+    animation: tickerMove 24s linear infinite;
+  }
+  @keyframes tickerMove {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+
+  /* Ambient ASCII watermark */
+  .ambient-ascii {
+    position: fixed;
+    right: 20px;
+    bottom: 64px;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    line-height: 1.15;
+    color: rgba(31, 78, 120, 0.11);
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    white-space: pre;
+    animation: asciiDrift 9s ease-in-out infinite;
+  }
+  @keyframes asciiDrift {
+    0%, 100% { transform: translateY(0px); opacity: 0.7; }
+    50% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--navy), var(--amber));
+    z-index: 2500;
+    transition: width 0.08s linear;
+  }
+
+  /* Masthead */
+  .masthead {
+    background: linear-gradient(180deg, #ffffff 0%, #faf6ee 100%);
+    border-bottom: 3px solid var(--accent);
+    box-shadow: 0 2px 6px rgba(30, 35, 40, 0.07);
+    position: relative;
+    overflow: hidden;
+    z-index: 2;
+  }
+  .masthead-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-title {
+    margin: 0;
+    font-family: "Blackletter", "Old English Text MT", "Palatino Linotype", Georgia, serif;
+    font-size: 34px;
+    letter-spacing: 0.8px;
+    color: var(--accent);
+    font-weight: bold;
+    display: inline-block;
+    animation: titlePulse 3.6s ease-in-out infinite;
+  }
+  @keyframes titlePulse {
+    0%, 100% { transform: translateY(0px); text-shadow: 0 0 0 rgba(139,38,53,0); }
+    50% { transform: translateY(-1.5px); text-shadow: 0 2px 10px rgba(139,38,53,0.22); }
+  }
+  .brand-sub {
+    font-family: "Palatino Linotype", Georgia, serif;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .search-wrap {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    max-width: 520px;
+  }
+  .search-wrap input {
+    flex: 1;
+    padding: 8px 11px;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    font-family: "Palatino Linotype", Georgia, serif;
+    font-size: 13px;
+    color: var(--ink);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.08);
+    border-radius: 3px;
+  }
+
+  /* Tactile 3D Buttons */
+  .btn {
+    font-family: "Palatino Linotype", Georgia, serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 13px;
+    border: 1px solid #b5ab99;
+    border-top-color: #ffffff;
+    background: linear-gradient(180deg, #ffffff 0%, #efeae0 100%);
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: 4px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 3px 0 #b8ae9d, 0 4px 8px rgba(30,35,40,0.14);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    user-select: none;
+  }
+  .btn:hover { filter: brightness(1.03); border-color: var(--accent); color: var(--accent); }
+  .btn:active, .btn.is-pressed {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #b8ae9d, 0 1px 2px rgba(30,35,40,0.16);
+  }
+  .btn-primary {
+    background: linear-gradient(180deg, #a23242 0%, var(--accent) 100%);
+    border-color: var(--accent-dark);
+    border-top-color: #c65363;
+    color: #fff;
+    box-shadow: 0 3px 0 #4d1019, 0 4px 8px rgba(104,25,37,0.25);
+  }
+  .btn-primary:hover { color: #fff; }
+  .btn-navy {
+    background: linear-gradient(180deg, #2d6799 0%, var(--navy) 100%);
+    border-color: var(--navy-dark);
+    border-top-color: #4f8bc0;
+    color: #fff;
+    box-shadow: 0 3px 0 #0e263b, 0 4px 8px rgba(21,55,84,0.22);
+  }
+  .btn-navy:hover { color: #fff; }
+  .btn-amber {
+    background: linear-gradient(180deg, #cf7e19 0%, var(--amber) 100%);
+    border-color: var(--amber-dark);
+    border-top-color: #e69d3f;
+    color: #fff;
+    box-shadow: 0 3px 0 #663904, 0 4px 8px rgba(140,80,8,0.22);
+  }
+  .btn-amber:hover { color: #fff; }
+  .btn-danger {
+    background: linear-gradient(180deg, #b91c1c 0%, #991b1b 100%);
+    border-color: #7f1d1d;
+    border-top-color: #dc2626;
+    color: #fff;
+    box-shadow: 0 3px 0 #591111, 0 4px 8px rgba(127,29,29,0.22);
+  }
+  .btn-danger:hover { color: #fff; }
+  .btn-block { width: 100%; text-align: left; justify-content: flex-start; }
+
+  /* Layout */
+  .shell {
+    max-width: 1220px;
+    margin: 20px auto;
+    padding: 0 18px;
+    display: grid;
+    grid-template-columns: 245px 1fr;
+    gap: 22px;
+    align-items: start;
+    position: relative;
+    z-index: 1;
+  }
+  @media (max-width: 840px) { .shell { grid-template-columns: 1fr; } }
+
+  .left-rail {
+    background: linear-gradient(180deg, #fffdf9 0%, #f8f4ec 100%);
+    border: 1px solid var(--rule);
+    padding: 14px;
+    border-top: 4px solid var(--navy);
+    border-radius: 4px;
+    box-shadow: 0 3px 10px rgba(30,35,40,0.08);
+  }
+  .rail-section { margin-bottom: 16px; }
+  .rail-section:last-child { margin-bottom: 0; }
+  .rail-heading {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 5px;
+    margin: 0 0 9px 0;
+  }
+  .rail-actions { display: flex; flex-direction: column; gap: 8px; }
+
+  .content-panel {
+    background: #ffffff;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 24px 28px;
+    min-height: 520px;
+    box-shadow: 0 3px 14px rgba(30,35,40,0.08);
+    animation: pageFade 0.22s ease-out;
+  }
+  @keyframes pageFade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .editorial-intro {
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    background: #ffffff;
+    padding: 18px 20px;
+    border-radius: 3px;
+    margin-bottom: 18px;
+  }
+  .editorial-intro p { margin: 0 0 10px 0; line-height: 1.65; font-size: 15px; }
+  .editorial-intro p:last-child { margin-bottom: 0; }
+  .ascii-banner {
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    color: var(--navy);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 10px 12px;
+    border-radius: 3px;
+    overflow-x: auto;
+    margin-top: 12px;
+    white-space: pre;
+  }
+
+  .section-ribbon {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 2px solid var(--rule);
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+  }
+  .doc-title { margin: 0; font-size: 28px; color: var(--ink); }
+  .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .article-card {
+    border: 1px solid var(--rule);
+    background: #fff;
+    border-radius: 3px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #e5dfd3;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .article-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .article-card.priority {
+    background: #fdf7ea;
+    border-color: #e3c68b;
+    border-left: 5px solid var(--amber);
+  }
+  .article-title { margin: 0 0 6px 0; font-size: 20px; color: var(--navy); }
+  .article-card:hover .article-title { color: var(--accent); text-decoration: underline; }
+  .article-meta {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .tag-priority {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    background: var(--amber);
+    color: #fff;
+    padding: 3px 8px;
+    font-weight: 700;
+    border-radius: 2px;
+  }
+
+  .toc {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 10px 16px;
+    display: inline-block;
+    margin: 12px 0;
+    font-size: 13px;
+    border-radius: 2px;
+  }
+  .toc ol { margin: 6px 0 0 18px; padding: 0; }
+
+  .article-layout { overflow: hidden; }
+  .wiki-infobox {
+    float: right;
+    width: 280px;
+    margin: 4px 0 16px 22px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 8px;
+    font-size: 12px;
+    border-radius: 2px;
+  }
+  @media (max-width: 720px) { .wiki-infobox { float: none; width: 100%; margin: 12px 0; } }
+  .wiki-infobox-title { border-bottom: 1px solid var(--rule); padding: 4px 6px 8px 6px; font-weight: 700; text-align: center; font-size: 12px; }
+  .wiki-thumb { margin-top: 8px; background: var(--surface); border: 1px solid var(--rule); padding: 5px; }
+  .wiki-thumb img { width: 100%; height: auto; display: block; cursor: zoom-in; transition: transform 0.2s ease; }
+  .wiki-thumb img:hover { transform: scale(1.015); }
+  .wiki-caption { font-size: 11px; line-height: 1.4; color: var(--muted); padding-top: 5px; }
+
+  .doc-body { font-size: 16px; line-height: 1.7; }
+  .doc-body h2 { font-size: 21px; border-bottom: 1px solid var(--rule); padding-bottom: 4px; margin-top: 24px; }
+  blockquote { border-left: 3px solid var(--accent); background: var(--paper); margin: 14px 0; padding: 10px 16px; font-style: italic; color: #374151; }
+  details.spoiler { background: var(--paper); border: 1px solid var(--rule); padding: 8px 12px; margin: 12px 0; font-size: 14px; }
+  .media-video { width: 100%; max-width: 640px; border: 1px solid var(--rule); border-radius: 3px; margin-top: 12px; background: #000; }
+
+  .comments-box { margin-top: 28px; padding-top: 18px; border-top: 2px solid var(--rule); clear: both; }
+  .comment-item { background: var(--paper); border: 1px solid var(--rule); border-left: 3px solid var(--navy); padding: 10px 12px; margin-bottom: 10px; border-radius: 2px; font-size: 13px; }
+
+  .chat-grid { display: grid; grid-template-columns: 240px 1fr; gap: 16px; }
+  @media (max-width: 780px) { .chat-grid { grid-template-columns: 1fr; } }
+  .friend-list { border: 1px solid var(--rule); background: var(--paper); border-radius: 3px; padding: 10px; }
+  .friend-item { padding: 8px 10px; border-radius: 3px; cursor: pointer; border: 1px solid transparent; margin-bottom: 6px; font-size: 13px; }
+  .friend-item:hover { background: #fff; border-color: var(--rule); }
+  .friend-item.active { background: var(--navy); color: #fff; font-weight: 700; }
+  .chat-box { border: 1px solid var(--rule); background: #fff; border-radius: 3px; display: flex; flex-direction: column; min-height: 360px; }
+  .chat-messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .msg-bubble { max-width: 78%; padding: 9px 12px; border-radius: 4px; font-size: 13px; line-height: 1.45; }
+  .msg-mine { align-self: flex-end; background: var(--accent); color: #fff; }
+  .msg-theirs { align-self: flex-start; background: var(--paper); border: 1px solid var(--rule); color: var(--ink); }
+  .chat-composer { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--rule); background: var(--paper); }
+  .chat-composer input { flex: 1; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 3px; font-size: 13px; }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .field input, .field textarea, .field select { width: 100%; padding: 8px 10px; border: 1px solid var(--rule); background: #fff; font-family: "Palatino Linotype", Georgia, serif; font-size: 13px; color: var(--ink); border-radius: 2px; }
+
+  .toast {
+    position: fixed;
+    top: 44px;
+    right: 18px;
+    background: var(--bar-bg);
+    color: #fff;
+    border-left: 4px solid var(--amber);
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 3px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    z-index: 3000;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .control-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 50px;
+    background: linear-gradient(180deg, #272d34 0%, var(--bar-bg) 100%);
+    color: var(--bar-ink);
+    border-top: 3px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    font-size: 12px;
+    z-index: 1000;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.22);
+  }
+  .account-strip { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 11px;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.45);
+    flex-shrink: 0;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 23, 28, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--accent);
+    border-radius: 3px;
+    width: 100%;
+    max-width: 490px;
+    padding: 20px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin-bottom: 14px; }
+  .modal-head h3 { margin: 0; font-size: 19px; }
+</style>
+<style>
+  .reader-side-list { margin-top: 26px; padding-top: 18px; border-top: 2px solid var(--rule); }
+  .reader-side-list h3 { margin: 0 0 12px; font-size: 16px; color: var(--navy); }
+  .mini-article-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .mini-article-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--rule); background: var(--surface); border-radius: 3px; cursor: pointer; text-align: left; }
+  .mini-article-row:hover, .mini-article-row.active { border-color: var(--accent); background: #fdf9f2; }
+  .mini-cover { width: 58px; height: 44px; object-fit: cover; border: 1px solid var(--rule); border-radius: 2px; background: var(--paper); flex-shrink: 0; }
+  .mini-cover-placeholder { width: 58px; height: 44px; border: 1px solid var(--rule); border-radius: 2px; background: var(--paper); color: var(--muted); font-family: "Courier New", monospace; font-size: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .mini-title { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+  .mini-tag { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .card-row-flex { display: flex; align-items: center; gap: 14px; }
+  .card-cover { width: 96px; height: 70px; object-fit: cover; border: 1px solid var(--rule); border-radius: 3px; flex-shrink: 0; background: var(--paper); }
+</style>
+</head>
+<body>
+
+<div class="ticker" aria-label="Archive ticker">
+  <div class="ticker-track">
+    OBSERVATION ARCHIVE &mdash; PUBLISH ON SITE &mdash; SHARE VIA LINK &mdash; CUSTOMIZABLE AUTHOR PROFILE &mdash; NO DATABASE OR SERVER
+  </div>
+</div>
+
+<div class="ambient-ascii" aria-hidden="true">+---------------------------+
+| OBSERVATION // SHARE      |
+| [::]  [==]  [::]  [==]    |
+| write -> link -> read     |
++---------------------------+</div>
+
+<div class="reading-progress" id="reading-progress"></div>
+<div class="toast" id="toast"></div>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <h1 class="brand-title" style="cursor:pointer;" data-action="boardAll">Observation</h1>
+      <div class="brand-sub">Write on site &mdash; share one link so anyone can read your dispatches</div>
+    </div>
+    <div class="search-wrap">
+      <input id="search-input" type="text" placeholder="Search articles...">
+      <button type="button" class="btn btn-navy" data-action="searchGo">Search</button>
+      <button type="button" class="btn btn-amber" data-action="shareAll">Share All</button>
+      <button type="button" class="btn btn-primary" data-action="openEditor">+ Write</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="left-rail">
+    <div class="rail-section">
+      <h2 class="rail-heading">Feed</h2>
+      <div class="rail-actions">
+        <button type="button" class="btn btn-block" data-action="boardAll">All Articles (<span id="count-all">0</span>)</button>
+        <button type="button" class="btn btn-block" data-action="boardPriority">Pinned</button>
+        <button type="button" class="btn btn-block" data-action="boardSaved">Saved (<span id="count-saved">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="rail-section">
+      <h2 class="rail-heading">Actions</h2>
+      <div class="rail-actions">
+        <button type="button" class="btn btn-block btn-primary" data-action="openEditor">+ New Article</button>
+        <button type="button" class="btn btn-block btn-amber" data-action="shareAll">Copy Site Link</button>
+        <button type="button" class="btn btn-block btn-navy" id="btn-share-one" data-action="shareCurrent" style="display:none;">Copy Article Link</button>
+        <button type="button" class="btn btn-block" id="btn-save-one" data-action="toggleSaveCurrent" style="display:none;">Save Article</button>
+        <button type="button" class="btn btn-block btn-danger" id="btn-del-one" data-action="deleteCurrent" style="display:none;">Delete Article</button>
+      </div>
+    </div>
+
+    <div class="rail-section">
+      <h2 class="rail-heading">How It Works</h2>
+      <div style="font-size:11px; color:var(--muted); line-height:1.5;">
+        1. Write an article directly on the site.<br>
+        2. Click <b>Copy Site Link</b> (or <b>Copy Article Link</b>).<br>
+        3. Anyone who opens the link sees your posts immediately &mdash; no database, server, or login.
+      </div>
+    </div>
+  </aside>
+
+  <main class="content-panel" id="main-panel"></main>
+</div>
+
+<footer class="control-bar">
+  <div class="account-strip" data-action="openProfileModal" title="Edit your profile">
+    <div class="avatar" id="bar-avatar">OB</div>
+    <div>
+      <div id="bar-nickname" style="font-weight:700;">Observer</div>
+      <div id="bar-meta" style="font-size:10px; opacity:0.82;">Click to edit profile</div>
+    </div>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button type="button" class="btn btn-navy" data-action="openProfileModal">Edit Profile</button>
+    <button type="button" class="btn btn-primary" data-action="openEditor">+ Write</button>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="profile-modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Profile Settings</h3>
+      <button type="button" class="btn" data-action="closeProfileModal">Close</button>
+    </div>
+    <div style="font-size:13px;">
+      <div class="field">
+        <label>Display Name</label>
+        <input id="prof-name" type="text" placeholder="Observer">
+      </div>
+      <div class="field">
+        <label>Badge / Initials (1-3 chars)</label>
+        <input id="prof-avatar" type="text" maxlength="3" placeholder="OB">
+      </div>
+      <div class="field">
+        <label>Bio / Role</label>
+        <input id="prof-bio" type="text" placeholder="Independent editor & archivist">
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-primary" data-action="saveProfile">Save Profile</button>
+        <button type="button" class="btn" data-action="closeProfileModal">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="lightbox-modal">
+  <img id="lightbox-img" src="" alt="Cover" style="max-width:92vw; max-height:88vh; border:4px solid #fff;">
+</div>
+
+<script>
+(function() {
+  const KEYS = {
+    articles: 'obs_en_articles_v1',
+    saved:    'obs_en_saved_v1',
+    profile:  'obs_en_profile_v1'
+  };
+
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function encodePayload(obj) {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodePayload(str) {
+    let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  let profile = loadJson(KEYS.profile, {
+    name: 'Observer',
+    avatar: 'OB',
+    bio: 'Independent editor & archivist'
+  });
+  let articles = loadJson(KEYS.articles, []);
+  let savedIds = loadJson(KEYS.saved, []);
+  let mode = 'all';
+  let currentId = null;
+
+  function importFromHash() {
+    const h = location.hash || '';
+    try {
+      const mFeed = h.match(/feed=([^&]+)/);
+      if (mFeed) {
+        const payload = decodePayload(mFeed[1]);
+        const list = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.articles) ? payload.articles : []);
+        if (payload && !Array.isArray(payload) && payload.profile && payload.profile.name) {
+          profile = { ...profile, ...payload.profile };
+        }
+        if (list.length) {
+          const map = new Map(articles.map(a => [a.id, a]));
+          for (const item of list) {
+            if (item && item.id) map.set(item.id, item);
+          }
+          articles = Array.from(map.values());
+          persist();
+          showToast('Loaded articles from link: ' + list.length);
+        }
+        return;
+      }
+      const mPost = h.match(/post=([^&]+)/);
+      if (mPost) {
+        const item = decodePayload(mPost[1]);
+        if (item && item.id) {
+          const idx = articles.findIndex(a => a.id === item.id);
+          if (idx >= 0) articles[idx] = item;
+          else articles.unshift(item);
+          persist();
+          currentId = item.id;
+        }
+      }
+    } catch (_) {
+      showToast('Could not decode link payload');
+    }
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(KEYS.articles, JSON.stringify(articles));
+      localStorage.setItem(KEYS.saved, JSON.stringify(savedIds));
+      localStorage.setItem(KEYS.profile, JSON.stringify(profile));
+    } catch (_) {}
+    refreshChrome();
+  }
+
+  function refreshChrome() {
+    document.getElementById('count-all').textContent = articles.length;
+    document.getElementById('count-saved').textContent = savedIds.length;
+    document.getElementById('bar-avatar').textContent = (profile.avatar || profile.name || 'OB').slice(0, 3).toUpperCase();
+    document.getElementById('bar-nickname').textContent = profile.name || 'Observer';
+    document.getElementById('bar-meta').textContent = profile.bio || 'Click to edit profile';
+
+    const showOne = currentId ? 'inline-flex' : 'none';
+    document.getElementById('btn-share-one').style.display = showOne;
+    document.getElementById('btn-save-one').style.display = showOne;
+    document.getElementById('btn-del-one').style.display = showOne;
+  }
+
+  function parseBody(raw) {
+    const lines = esc(raw || '').split('\n');
+    const toc = [];
+    let html = '';
+    for (const line of lines) {
+      if (line.startsWith('## ')) {
+        const title = line.slice(3).trim();
+        const id = 'sec-' + toc.length;
+        toc.push({ id, title });
+        html += '<h2 id="' + id + '">' + title + '</h2>';
+      } else if (line.startsWith('&gt; ')) {
+        html += '<blockquote>' + line.slice(5) + '</blockquote>';
+      } else if (line.startsWith('- ')) {
+        html += '<li>' + line.slice(2) + '</li>';
+      } else if (line.trim() === '') {
+        html += '<br>';
+      } else {
+        html += '<p>' + line + '</p>';
+      }
+    }
+    return { html, toc };
+  }
+
+  function renderCoverThumb(url, title, cls) {
+    if (url) {
+      return `<img class="${cls}" src="${esc(url)}" alt="${esc(title)}" onerror="this.style.display='none'">`;
+    }
+    return `<div class="${cls === 'card-cover' ? 'card-cover mini-cover-placeholder' : 'mini-cover-placeholder'}">NO IMG</div>`;
+  }
+
+  function renderBoard() {
+    currentId = null;
+    refreshChrome();
+    const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+    let list = [...articles].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
+
+    if (mode === 'priority') list = list.filter(a => !!a.pinned);
+    if (mode === 'saved') list = list.filter(a => savedIds.includes(a.id));
+    if (q) {
+      list = list.filter(a =>
+        (a.title || '').toLowerCase().includes(q) ||
+        (a.summary || '').toLowerCase().includes(q) ||
+        (a.body || '').toLowerCase().includes(q) ||
+        (a.tag || '').toLowerCase().includes(q)
+      );
+    }
+
+    const heading = mode === 'priority' ? 'Pinned Articles'
+      : mode === 'saved' ? 'Saved Articles'
+      : 'All Articles';
+
+    document.getElementById('main-panel').innerHTML = `
+      <div class="section-ribbon">
+        <h2 class="doc-title">${heading}</h2>
+        <div class="pill-row">
+          <button type="button" class="btn ${mode==='all'?'btn-primary':''}" data-action="boardAll">All</button>
+          <button type="button" class="btn ${mode==='priority'?'btn-primary':''}" data-action="boardPriority">Pinned</button>
+          <button type="button" class="btn ${mode==='saved'?'btn-primary':''}" data-action="boardSaved">Saved</button>
+        </div>
+      </div>
+    ` + (list.length ? list.map(a => {
+      const saved = savedIds.includes(a.id);
+      return `
+        <div class="article-card ${a.pinned ? 'priority' : ''}" data-open-article="${esc(a.id)}">
+          <div class="card-row-flex">
+            ${renderCoverThumb(a.imageUrl, a.title, 'card-cover')}
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                <h3 class="article-title" style="margin:0 0 4px;">${esc(a.title)}</h3>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  ${a.pinned ? '<span class="tag-priority">Pinned</span>' : ''}
+                  ${saved ? '<span class="sync-badge on">Saved</span>' : ''}
+                </div>
+              </div>
+              ${a.summary ? `<p style="margin:0 0 6px; font-size:13px; color:#374151;">${esc(a.summary)}</p>` : ''}
+              <div class="article-meta">
+                <span>By <b>${esc(a.authorName || profile.name || 'Observer')}</b></span>
+                <span>${a.tag ? esc(a.tag) : 'Note'}</span>
+                <span>${new Date(a.createdAt || Date.now()).toLocaleDateString('en-US')}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('') : '<p style="color:var(--muted);">No articles yet. Click <b>+ Write</b> to publish your first entry, then click <b>Share All</b>.</p>');
+  }
+
+  function openArticle(id) {
+    const art = articles.find(a => a.id === id);
+    if (!art) { renderBoard(); return; }
+    currentId = id;
+    refreshChrome();
+
+    const isSaved = savedIds.includes(art.id);
+    const { html, toc } = parseBody(art.body);
+    const tocHtml = toc.length ? `<div class="toc"><b>Contents</b><ol>${toc.map(t => '<li><a href="#' + t.id + '">' + t.title + '</a></li>').join('')}</ol></div>` : '';
+
+    const indexListHtml = articles.map(a => `
+      <button type="button" class="mini-article-row ${a.id === art.id ? 'active' : ''}" data-open-article="${esc(a.id)}">
+        ${renderCoverThumb(a.imageUrl, a.title, 'mini-cover')}
+        <div style="min-width:0;">
+          <div class="mini-title">${esc(a.title)}</div>
+          <div class="mini-tag">${esc(a.tag || 'Article')}</div>
+        </div>
+      </button>
+    `).join('');
+
+    document.getElementById('main-panel').innerHTML = `
+      <div class="section-ribbon">
+        <h1 class="doc-title">${esc(art.title)}</h1>
+        <div class="pill-row">
+          <button type="button" class="btn btn-amber" data-action="shareCurrent">Share Article</button>
+          <button type="button" class="btn ${isSaved ? 'btn-navy' : ''}" data-action="toggleSaveCurrent">${isSaved ? 'Saved' : 'Save'}</button>
+          <button type="button" class="btn" data-action="boardAll">Back</button>
+        </div>
+      </div>
+      <div class="article-meta" style="margin-bottom:14px;">
+        <span>By <b>${esc(art.authorName || profile.name || 'Observer')}</b></span>
+        <span>${art.tag ? esc(art.tag) : 'Note'}</span>
+        <span>${new Date(art.createdAt || Date.now()).toLocaleString('en-US')}</span>
+      </div>
+      ${art.imageUrl ? `<aside class="wiki-infobox"><div class="wiki-infobox-title">${esc(art.title)}</div><div class="wiki-thumb"><img src="${esc(art.imageUrl)}" alt="" data-zoom="${esc(art.imageUrl)}"></div></aside>` : ''}
+      ${tocHtml}
+      <div class="article-layout"><div class="doc-body">${html}</div></div>
+      <section class="reader-side-list">
+        <h3>More Articles (${articles.length})</h3>
+        <div class="mini-article-grid">${indexListHtml}</div>
+      </section>
+    `;
+  }
+
+  function openEditor() {
+    currentId = null;
+    refreshChrome();
+    document.getElementById('main-panel').innerHTML = `
+      <div class="section-ribbon"><h2 class="doc-title">New Article</h2></div>
+      <div class="field"><label>Title</label><input id="ed-title" placeholder="Article title"></div>
+      <div class="field"><label>Section / Tag</label><input id="ed-tag" placeholder="e.g. Notes, Project, Archive"></div>
+      <div class="field"><label>Summary</label><input id="ed-summary" placeholder="Short 1-2 sentence summary"></div>
+      <div class="field"><label>Cover Photo URL (optional)</label><input id="ed-img" placeholder="https://..."></div>
+      <div class="field"><label>Body (supports ## Heading, - item, &gt; quote)</label><textarea id="ed-body" rows="10" placeholder="Write your article here..."></textarea></div>
+      <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px; font-size:13px;">
+        <input id="ed-pin" type="checkbox"> Pin to top
+      </label>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-primary" data-action="publishArticle">Publish</button>
+        <button type="button" class="btn" data-action="boardAll">Cancel</button>
+      </div>
+    `;
+  }
+
+  function publishArticle() {
+    const title = (document.getElementById('ed-title').value || '').trim();
+    const body = (document.getElementById('ed-body').value || '').trim();
+    if (!title || !body) { showToast('Please enter a title and body'); return; }
+    const art = {
+      id: 'a-' + Date.now(),
+      title,
+      tag: (document.getElementById('ed-tag').value || 'Article').trim(),
+      summary: (document.getElementById('ed-summary').value || '').trim(),
+      imageUrl: (document.getElementById('ed-img').value || '').trim(),
+      body,
+      pinned: !!document.getElementById('ed-pin').checked,
+      authorName: profile.name || 'Observer',
+      createdAt: Date.now()
+    };
+    articles.unshift(art);
+    persist();
+    showToast('Published! Click Share Article or Share All');
+    openArticle(art.id);
+  }
+
+  function openProfileModal() {
+    document.getElementById('prof-name').value = profile.name || '';
+    document.getElementById('prof-avatar').value = profile.avatar || '';
+    document.getElementById('prof-bio').value = profile.bio || '';
+    document.getElementById('profile-modal').classList.add('open');
+  }
+
+  function closeProfileModal() {
+    document.getElementById('profile-modal').classList.remove('open');
+  }
+
+  function saveProfile() {
+    const name = (document.getElementById('prof-name').value || '').trim() || 'Observer';
+    const avatar = (document.getElementById('prof-avatar').value || name.slice(0, 2)).trim().toUpperCase();
+    const bio = (document.getElementById('prof-bio').value || '').trim();
+    profile = { name, avatar, bio };
+    persist();
+    closeProfileModal();
+    showToast('Profile updated');
+    if (currentId) openArticle(currentId);
+    else renderBoard();
+  }
+
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => prompt('Copy link:', text));
+    } else {
+      prompt('Copy link:', text);
+    }
+  }
+
+  function shareCurrent() {
+    const art = articles.find(a => a.id === currentId);
+    if (!art) { showToast('Open an article first'); return; }
+    const url = location.origin + location.pathname + '#post=' + encodePayload(art);
+    copyText(url, 'Article link copied!');
+  }
+
+  function shareAll() {
+    if (!articles.length) { showToast('Publish at least one article first'); return; }
+    const url = location.origin + location.pathname + '#feed=' + encodePayload({ profile, articles });
+    copyText(url, 'Site link with all articles copied!');
+  }
+
+  function toggleSaveCurrent() {
+    if (!currentId) return;
+    const i = savedIds.indexOf(currentId);
+    if (i >= 0) { savedIds.splice(i, 1); showToast('Removed from saved'); }
+    else { savedIds.push(currentId); showToast('Saved'); }
+    persist();
+    openArticle(currentId);
+  }
+
+  function deleteCurrent() {
+    if (!currentId) return;
+    if (!confirm('Delete this article?')) return;
+    articles = articles.filter(a => a.id !== currentId);
+    savedIds = savedIds.filter(id => id !== currentId);
+    currentId = null;
+    persist();
+    showToast('Deleted');
+    renderBoard();
+  }
+
+  const actions = {
+    boardAll: () => { mode = 'all'; renderBoard(); },
+    boardPriority: () => { mode = 'priority'; renderBoard(); },
+    boardSaved: () => { mode = 'saved'; renderBoard(); },
+    searchGo: () => { mode = 'all'; renderBoard(); document.getElementById('search-input').focus(); },
+    openEditor,
+    publishArticle,
+    shareCurrent,
+    shareAll,
+    toggleSaveCurrent,
+    deleteCurrent,
+    openProfileModal,
+    closeProfileModal,
+    saveProfile
+  };
+
+  document.addEventListener('click', (e) => {
+    const zoom = e.target.closest('[data-zoom]');
+    if (zoom) {
+      document.getElementById('lightbox-img').src = zoom.getAttribute('data-zoom');
+      document.getElementById('lightbox-modal').classList.add('open');
+      return;
+    }
+    if (e.target.id === 'lightbox-modal') {
+      document.getElementById('lightbox-modal').classList.remove('open');
+      return;
+    }
+    const card = e.target.closest('[data-open-article]');
+    if (card) { openArticle(card.getAttribute('data-open-article')); return; }
+    const act = e.target.closest('[data-action]');
+    if (act) {
+      const fn = actions[act.getAttribute('data-action')];
+      if (fn) fn();
+    }
+  });
+
+  document.getElementById('search-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { mode = 'all'; renderBoard(); }
+  });
+
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('reading-progress').style.width = (h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0) + '%';
+  }, { passive: true });
+
+  importFromHash();
+  refreshChrome();
+  if (currentId) openArticle(currentId);
+  else renderBoard();
+})();
+</script>
+</body>
+</html>
